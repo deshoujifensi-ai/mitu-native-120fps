@@ -1,0 +1,79 @@
+workflows:
+  ios-120fps:
+    name: iOS 120fps 原生构建
+    max_build_duration: 60
+    instance_type: mac_mini_m1
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    
+    scripts:
+      - name: 获取依赖
+        script: |
+          flutter --version
+          flutter pub get
+      
+      - name: 验证iOS 120Hz配置
+        script: |
+          echo "✅ 检查Info.plist配置..."
+          cat ios/Runner/Info.plist | grep -A 1 "CADisableMinimumFrameDurationOnPhone"
+          cat ios/Runner/Info.plist | grep -A 1 "UIApplicationSupportsIndirectInputEvents"
+      
+      - name: 安装CocoaPods依赖
+        script: |
+          cd ios
+          pod install
+          cd ..
+      
+      - name: 构建iOS应用 (120fps)
+        script: |
+          flutter build ios --release --no-codesign
+          echo "🚀 iOS 120fps 构建完成！"
+    
+    artifacts:
+      - build/ios/iphoneos/**/*.app
+      - build/ios/iphoneos/**/*.dSYM
+    
+    publishing:
+      email:
+        recipients:
+          - deshoujifensi@gmail.com  # 👈 改成你的邮箱
+        notify:
+          success: true
+          failure: true
+
+  android-144fps:
+    name: Android 144fps 原生构建
+    max_build_duration: 60
+    instance_type: linux_x2
+    environment:
+      flutter: stable
+    
+    scripts:
+      - name: 获取依赖
+        script: |
+          flutter --version
+          flutter pub get
+      
+      - name: 构建Android APK (144fps)
+        script: |
+          flutter build apk --release
+          echo "🚀 Android 144fps 构建完成！"
+      
+      - name: 构建Android Bundle
+        script: |
+          flutter build appbundle --release
+    
+    artifacts:
+      - build/app/outputs/flutter-apk/**/*.apk
+      - build/app/outputs/bundle/**/*.aab
+    
+    publishing:
+      email:
+        recipients:
+          - deshoujifensi@gmail.com  # 👈 改成你的邮箱
+        notify:
+          success: true
+          failure: true
+
